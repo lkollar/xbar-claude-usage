@@ -145,16 +145,6 @@ def get_usage_data():
         return None
 
 
-def get_color(percent):
-    """Get color based on usage percentage."""
-    if percent >= 80:
-        return "red"
-    elif percent >= 50:
-        return "orange"
-    else:
-        return "green"
-
-
 def main():
     usage = get_usage_data()
 
@@ -171,8 +161,7 @@ def main():
     if "weekly" in usage:
         max_percent = max(max_percent, usage["weekly"]["percent"])
 
-    color = get_color(max_percent)
-    print(f"{max_percent}% | color={color}")
+    print(f"{max_percent}% | color=white")
 
     # Dropdown details
     print("---")
