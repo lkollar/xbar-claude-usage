@@ -164,11 +164,11 @@ def main():
 
     if "five_hour" in usage:
         five_hour = usage["five_hour"]
-        print(f"5-hour {five_hour['percent']}% (resets at {five_hour['reset']})")
+        print(f"5-hour {five_hour['percent']}% (resets at {five_hour['reset']}) | refresh=true")
 
     if "weekly" in usage:
         weekly = usage["weekly"]
-        print(f"Weekly {weekly['percent']}% (resets at {weekly['reset']})")
+        print(f"Weekly {weekly['percent']}% (resets at {weekly['reset']}) | refresh=true")
 
     print("---")
     print("Refresh | refresh=true")
