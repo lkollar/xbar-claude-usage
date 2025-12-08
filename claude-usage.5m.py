@@ -52,8 +52,8 @@ def get_oauth_token():
     return None
 
 
-def format_time_remaining(iso_timestamp):
-    """Convert ISO timestamp to human-readable time remaining."""
+def format_time_remaining(iso_timestamp, is_weekly=False):
+    """Convert ISO timestamp to 24h time format."""
     if not iso_timestamp:
         return "unknown"
 
@@ -65,16 +65,12 @@ def format_time_remaining(iso_timestamp):
         if delta.total_seconds() < 0:
             return "now"
 
-        days = delta.days
-        hours = delta.seconds // 3600
-        minutes = (delta.seconds % 3600) // 60
-
-        if days > 0:
-            return f"{days}d {hours}h"
-        elif hours > 0:
-            return f"{hours}h {minutes}m"
+        # For weekly resets >1 day away, show day of week + time
+        if is_weekly and delta.days > 0:
+            return reset_time.strftime("%a %H:%M")
         else:
-            return f"{minutes}m"
+            # Otherwise just show time in 24h format
+            return reset_time.strftime("%H:%M")
     except (ValueError, AttributeError):
         return "unknown"
 
@@ -112,7 +108,7 @@ def get_usage_data():
             five_hour = data["five_hour"]
             result["five_hour"] = {
                 "percent": round(five_hour.get("utilization", 0)),
-                "reset": format_time_remaining(five_hour.get("resets_at"))
+                "reset": format_time_remaining(five_hour.get("resets_at"), is_weekly=False)
             }
 
         # Weekly limit (field name TBD, try common variations)
@@ -121,7 +117,7 @@ def get_usage_data():
                 weekly = data[key]
                 result["weekly"] = {
                     "percent": round(weekly.get("utilization", 0)),
-                    "reset": format_time_remaining(weekly.get("resets_at"))
+                    "reset": format_time_remaining(weekly.get("resets_at"), is_weekly=True)
                 }
                 break
 
@@ -168,11 +164,11 @@ def main():
 
     if "five_hour" in usage:
         five_hour = usage["five_hour"]
-        print(f"5-hour {five_hour['percent']}% (resets in {five_hour['reset']})")
+        print(f"5-hour {five_hour['percent']}% (resets at {five_hour['reset']})")
 
     if "weekly" in usage:
         weekly = usage["weekly"]
-        print(f"Weekly {weekly['percent']}% (resets in {weekly['reset']})")
+        print(f"Weekly {weekly['percent']}% (resets at {weekly['reset']})")
 
     print("---")
     print("Refresh | refresh=true")
